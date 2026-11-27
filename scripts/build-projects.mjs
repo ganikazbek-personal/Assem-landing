@@ -494,10 +494,9 @@ function projectPage(p, next) {
   // data-set/data-label tell the lightbox which set a photo is from.
   const photosHtml = live ? `
     <div class="project-set" id="live">
-      <header class="project-set-head is-live">
-        <p class="project-set-kicker">Интерьерная съёмка</p>
+      <header class="project-set-head">
         <h2>${esc(p.name)} в жизни</h2>
-        <p>${p.kind === 'Квартира' ? 'Квартира' : 'Интерьер'} после ремонта — ${plural(p.live.length, ['кадр', 'кадра', 'кадров'])} с интерьерной съёмки.</p>
+        <p>Кадры с интерьерной съёмки</p>
       </header>
       <div class="project-grid" data-set="live" data-label="Интерьерная съёмка">
 ${gridOf(`${p.slug}/live`, p.live, `${p.name} — интерьерная съёмка${p.city ? `, ${p.city}` : ''}`, '        ')}
@@ -506,9 +505,8 @@ ${gridOf(`${p.slug}/live`, p.live, `${p.name} — интерьерная съё�
 
     <div class="project-set" id="renders">
       <header class="project-set-head">
-        <p class="project-set-kicker">Визуализация</p>
         <h2>Как это было задумано</h2>
-        <p>${plural(p.photos.length, ['изображение', 'изображения', 'изображений'])} дизайн-проекта, сделанных ещё до ремонта.</p>
+        <p>Авторское видение интерьера до его воплощения в жизнь.</p>
       </header>
       <div class="project-grid" data-set="renders" data-label="Визуализация">
 ${gridOf(p.slug, p.photos, `${p.name} — визуализация, ${p.seo}`, '        ')}
