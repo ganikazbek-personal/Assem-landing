@@ -11,8 +11,8 @@ order, numbers counted as numbers ("9.png" before "10.png"), with a file whose n
     python3 scripts/make-variants.py && node scripts/build-projects.mjs
 
 projects/<slug>/live/ holds a project's interior photo shoot, shown on its page above the
-renders. Refuses to write into a folder that already has photos; pass --replace to start
-it over.
+renders. Refuses to write into a folder that already has photos: pass --append to add
+these after the last one, or --replace to start it over.
 """
 import glob
 import io
@@ -34,17 +34,20 @@ def order(f):
 files = sorted((f for f in glob.glob(os.path.join(src, '*')) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.tif', '.tiff'))), key=order)
 if not files:
     sys.exit(f'no photos in {src}')
-old = glob.glob(os.path.join(dst, '[0-9]*.jpg'))
-if old and '--replace' not in sys.argv:
-    sys.exit(f'{dst} already has {len(old)} photos; pass --replace to start it over')
+old = [f for f in glob.glob(os.path.join(dst, '*.jpg')) if os.path.basename(f)[:-4].isdigit()]
+append = '--append' in sys.argv
+if old and not append and '--replace' not in sys.argv:
+    sys.exit(f'{dst} already has {len(old)} photos; pass --append to add after them, or --replace to start it over')
 os.makedirs(dst, exist_ok=True)
-for f in old:
-    stem = os.path.basename(f)[:-4]
-    for leftover in glob.glob(os.path.join(dst, f'{stem}.*')) + glob.glob(os.path.join(dst, 'w*', f'{stem}.*')):
-        os.remove(leftover)
+start = max((int(os.path.basename(f)[:-4]) for f in old), default=0) + 1 if append else 1
+if not append:
+    for f in old:
+        stem = os.path.basename(f)[:-4]
+        for leftover in glob.glob(os.path.join(dst, f'{stem}.*')) + glob.glob(os.path.join(dst, 'w*', f'{stem}.*')):
+            os.remove(leftover)
 
 SRGB = ImageCms.createProfile('sRGB')
-for i, f in enumerate(files, 1):
+for i, f in enumerate(files, start):
     im = ImageOps.exif_transpose(Image.open(f))
     icc = im.info.get('icc_profile')
     if icc and 'sRGB' not in ImageCms.getProfileDescription(ImageCms.ImageCmsProfile(io.BytesIO(icc))):
