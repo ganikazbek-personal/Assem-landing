@@ -2,30 +2,63 @@
    PROJECT PAGE — masonry, lightbox, share, mobile dock
    ========================================= */
 (() => {
-  const grid     = document.querySelector('.project-grid');
-  const pictures = [...grid.children];                       // photo order, before masonry reshuffles the DOM
-  const imgs     = pictures.map((p) => p.querySelector('img'));
+  // One grid, or two sets (the interior photo shoot, then the renders), each with
+  // data-set (key for analytics) and data-label (shown in the lightbox)
+  const sets = [...document.querySelectorAll('.project-grid')].map((grid) => {
+    const pictures = [...grid.children];                     // photo order, before masonry reshuffles the DOM
+    return { grid, pictures, imgs: pictures.map((p) => p.querySelector('img')), key: grid.dataset.set, label: grid.dataset.label };
+  });
+  const imgs  = sets.flatMap((s) => s.imgs);
+  const where = sets.flatMap((s) => s.imgs.map((img, k) => ({ s, k })));   // set and place in it, per photo
 
   /* MASONRY — each photo joins the currently shortest column. Heights come from the
      width/height attributes, so the layout is final before any image has loaded. */
   let cols = 0;
 
   function layout() {
-    const n = parseInt(getComputedStyle(grid).getPropertyValue('--cols'), 10) || 3;
+    const n = parseInt(getComputedStyle(sets[0].grid).getPropertyValue('--cols'), 10) || 3;
     if (n === cols) return;
     cols = n;
-    const columns = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'project-col' }));
-    const heights = new Array(n).fill(0);
-    pictures.forEach((pic, i) => {
-      const col = heights.indexOf(Math.min(...heights));
-      columns[col].append(pic);
-      heights[col] += imgs[i].getAttribute('height') / imgs[i].getAttribute('width') + 0.05;   // + the gap
+    sets.forEach(({ grid, pictures, imgs: own }) => {
+      const columns = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'project-col' }));
+      const heights = new Array(n).fill(0);
+      pictures.forEach((pic, i) => {
+        const col = heights.indexOf(Math.min(...heights));
+        columns[col].append(pic);
+        heights[col] += own[i].getAttribute('height') / own[i].getAttribute('width') + 0.05;   // + the gap
+      });
+      grid.replaceChildren(...columns);
     });
-    grid.replaceChildren(...columns);
   }
 
   layout();
   addEventListener('resize', layout);
+
+  /* TABS — with two sets, the tab of the set under the bar is the active one */
+  const bar  = document.querySelector('.project-bar');
+  const tabs = [...document.querySelectorAll('.project-tabs a[href^="#"]')];
+  const targets = tabs.map((a) => document.getElementById(a.hash.slice(1)));
+  if (tabs.length > 1 && targets.every(Boolean)) {
+    let shown = null;
+    const mark = () => {
+      const line = bar.getBoundingClientRect().bottom + 80;
+      let i = 0;
+      targets.forEach((t, j) => { if (t.getBoundingClientRect().top <= line) i = j; });
+      if (i === shown) return;
+      shown = i;
+      tabs.forEach((a, j) => {
+        a.classList.toggle('is-active', j === i);
+        if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    };
+    let queued = false;
+    addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; mark(); });
+    }, { passive: true });
+    mark();
+  }
 
   /* LOOK-AHEAD — start photos about two screens before they scroll in. Safari's own
      lazy loading starts late, so a quick scroll on an iPhone outran it. */
@@ -60,13 +93,17 @@
 
   function show(index) {
     current = (index + imgs.length) % imgs.length;
+    const { s, k } = where[current];
     // the grid may have picked a smaller copy (w480/, w960/); the lightbox shows the original
     lbImg.src = (imgs[current].currentSrc || imgs[current].src).replace(/\/w\d+\//, '/');
     lbImg.alt = imgs[current].alt;
-    lbCount.textContent = `${current + 1} / ${imgs.length}`;
+    // counted within its set: «Amore · Интерьерная съёмка», 3 / 30
+    lbProject.textContent = s.label ? `${project} · ${s.label}` : project;
+    if (s.key) lb.dataset.set = s.key; else delete lb.dataset.set;
+    lbCount.textContent = `${k + 1} / ${s.imgs.length}`;
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
-    const photoProps = Object.assign({ project, photo_index: current + 1 },
+    const photoProps = Object.assign({ project, photo_index: k + 1 }, s.key ? { photo_set: s.key } : null,
                                      window.__attr && window.__attr.props());
     if (window.posthog) posthog.capture('photo_view', photoProps);
     if (window.gtag) gtag('event', 'photo_view', photoProps);

@@ -264,6 +264,73 @@
 }
 .project-grid img:hover { opacity: .9; }
 
+/* Photo sets — a project with an interior photo shoot shows it above the renders.
+   The shoot's kicker has a red dot, like a camera that is recording. */
+.project-page { --rec: #d8432f; }
+
+.project-set { scroll-margin-top: 120px; }   /* the bar (90px) + air above the heading */
+.project-set + .project-set { margin-top: 112px; }
+
+.project-set-head {
+  max-width: 640px;
+  margin: 48px auto 40px;
+  text-align: center;
+}
+.project-bar + .project-set .project-set-head { margin-top: 30px; }
+
+.project-set-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.project-set-kicker::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.is-live .project-set-kicker { color: var(--ink); }
+.is-live .project-set-kicker::before {
+  border-color: var(--rec);
+  background: var(--rec);
+  box-shadow: 0 0 0 4px rgba(216, 67, 47, .15);
+}
+
+.project-set-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.project-set-head h2 + p {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.tab-short { display: none; }
+
+/* In the lightbox the shoot keeps its dot too */
+.lb[data-set="live"] .lb-project::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 9px 2px 0;
+  border-radius: 50%;
+  background: var(--rec);
+  vertical-align: middle;
+}
+
 /* Next project — a second cover */
 .project-next {
   position: relative;
@@ -381,6 +448,16 @@
   .project-tabs { gap: 24px; }
   .project-actions { display: none; }
   .project-grid { --cols: 2; --gap: 4px; }
+
+  .project-set { scroll-margin-top: 84px; }
+  .project-set + .project-set { margin-top: 72px; }
+  .project-set-head,
+  .project-bar + .project-set .project-set-head { margin: 32px 0 24px; padding: 0 16px; text-align: left; }
+  .project-set-kicker { margin-bottom: 12px; font-size: 11px; }
+  .project-set-head h2 { font-size: 40px; }
+  .project-set-head h2 + p { margin-top: 10px; font-size: 15px; }
+  .tab-full { display: none; }
+  .tab-short { display: inline; }
 
   .project-next { min-height: 60vh; min-height: 60svh; }
   .project-next-title { font-size: 50px; }

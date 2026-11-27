@@ -6,3 +6,6 @@ Assem Photo.jpg
 Assem_photo_resized.jpg
 Éclat 2/
 .vercel
+
+# full-size originals of photo shoots; scripts/import-photos.py brings them into projects/<slug>/live
+Amore (реализация)/

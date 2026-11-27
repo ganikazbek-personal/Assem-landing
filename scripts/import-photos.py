@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""
+Brings a folder of full-size photos (a camera's 25 MP JPEGs, 10 MB each) into a project:
+each is turned upright, converted to sRGB, shrunk to 1600px on its long side and saved
+as NN.jpg without its EXIF (camera, date, place), numbered in file-name order.
+
+    python3 scripts/import-photos.py "<folder>" projects/amore/live
+    python3 scripts/make-variants.py && node scripts/build-projects.mjs
+
+projects/<slug>/live/ holds a project's interior photo shoot, shown on its page above the
+renders as «Интерьерная съёмка». Refuses to write into a folder that already has photos;
+pass --replace to start it over.
+"""
+import glob
+import io
+import os
+import sys
+from PIL import Image, ImageCms, ImageOps
+
+LONG_SIDE = 1600
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+if len(args) != 2:
+    sys.exit(__doc__)
+src, dst = args
+
+files = sorted(f for f in glob.glob(os.path.join(src, '*')) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.tif', '.tiff')))
+if not files:
+    sys.exit(f'no photos in {src}')
+old = glob.glob(os.path.join(dst, '[0-9]*.jpg'))
+if old and '--replace' not in sys.argv:
+    sys.exit(f'{dst} already has {len(old)} photos; pass --replace to start it over')
+os.makedirs(dst, exist_ok=True)
+for f in old:
+    stem = os.path.basename(f)[:-4]
+    for leftover in glob.glob(os.path.join(dst, f'{stem}.*')) + glob.glob(os.path.join(dst, 'w*', f'{stem}.*')):
+        os.remove(leftover)
+
+SRGB = ImageCms.createProfile('sRGB')
+for i, f in enumerate(files, 1):
+    im = ImageOps.exif_transpose(Image.open(f))
+    icc = im.info.get('icc_profile')
+    if icc and 'sRGB' not in ImageCms.getProfileDescription(ImageCms.ImageCmsProfile(io.BytesIO(icc))):
+        im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), SRGB, outputMode='RGB')
+    im = im.convert('RGB')
+    im.thumbnail((LONG_SIDE, LONG_SIDE), Image.LANCZOS)
+    out = os.path.join(dst, f'{i:02d}.jpg')
+    im.save(out, quality=80, optimize=True, progressive=True)
+    print(f'{os.path.basename(f)} → {out}  {im.width}×{im.height}  {os.path.getsize(out) // 1024} KB')

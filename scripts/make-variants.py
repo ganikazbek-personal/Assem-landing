@@ -6,7 +6,7 @@ copies up into srcset:
 
     python3 scripts/make-variants.py
 
-For projects/<slug>/NN.jpg it writes
+For projects/<slug>/NN.jpg (and the photo shoot in projects/<slug>/live/NN.jpg) it writes
     projects/<slug>/w480/NN.<fmt>   grid on phones, cards, avatars
     projects/<slug>/w960/NN.<fmt>   grid on desktop, retina phones
     projects/<slug>/w480/NN.jpg     for places with no format fallback (SVG <image>, CSS blur)
@@ -49,8 +49,9 @@ def save(im, dst, fmt, width):
 
 made = skipped = 0
 projects = os.path.join(ROOT, 'projects')
-for slug in sorted(os.listdir(projects)):
-    folder = os.path.join(projects, slug)
+# each project's renders, and its interior photo shoot in live/ when it has one
+folders = [(s, os.path.join(projects, s, sub)) for s in sorted(os.listdir(projects)) for sub in ('', 'live')]
+for slug, folder in folders:
     if not os.path.isdir(folder):
         continue
     fmt = 'webp' if slug in WEBP_ONLY else 'avif'

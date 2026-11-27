@@ -11,6 +11,10 @@
  * smaller copies from scripts/make-variants.py (w480/, w960/) — run that first:
  *
  *   python3 scripts/make-variants.py && node scripts/build-projects.mjs
+ *
+ * A project with an interior photo shoot keeps it in projects/<slug>/live/NN.jpg (brought
+ * in by scripts/import-photos.py); its page then shows «Интерьерная съёмка» above the
+ * renders, which become «Визуализация».
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,6 +46,12 @@ const PROJECTS = [
 
 const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// 1 кадр, 2 кадра, 5 кадров
+const plural = (n, [one, few, many]) => {
+  const d = n % 10, dd = n % 100;
+  return `${n} ${d === 1 && dd !== 11 ? one : d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? few : many}`;
+};
 
 // Width/height from the JPEG's SOF marker — enough to tell landscape shots from portrait ones
 function jpegSize(file) {
@@ -461,7 +471,10 @@ ${body}
 function projectPage(p, next) {
   const url   = `${SITE}/projects/${p.slug}`;
   const title = `${p.name} — ${p.seo} | Assem Danakhmet`;
-  const desc  = `${p.name} — ${p.seo}. ${p.photos.length} фото проекта от дизайнера интерьеров Assem Danakhmet: яркие современные интерьеры с характером.`;
+  const live  = p.live.length > 0;
+  const desc  = live
+    ? `${p.name} — ${p.seo}. Интерьерная съёмка после ремонта и ${plural(p.photos.length, ['визуализация', 'визуализации', 'визуализаций'])} проекта от дизайнера интерьеров Assem Danakhmet: яркие современные интерьеры с характером.`
+    : `${p.name} — ${p.seo}. ${p.photos.length} фото проекта от дизайнера интерьеров Assem Danakhmet: яркие современные интерьеры с характером.`;
   const label = [p.kind, p.city].filter(Boolean).join(' · ') || 'Дизайн интерьера';
   const zones  = p.story && drawnStories(p);  // drawn phone stories (Caveat)
   const scroll = zones && p.scroll;          // + the desktop scroll story
@@ -473,9 +486,41 @@ function projectPage(p, next) {
     ? `\n  <div class="project-intro">${p.description ? `\n    <p>${esc(p.description)}</p>` : ''}${facts}\n  </div>\n`
     : '';
 
-  const grid = p.photos
-    .map((ph, i) => pic(p.slug, ph, { alt: `${p.name} — ${p.seo}, фото ${i + 1}`, sizes: '(max-width: 900px) 50vw, 33vw', low: true }, '      '))
+  const gridOf = (dir, photos, alt, pad) => photos
+    .map((ph, i) => pic(dir, ph, { alt: `${alt}, фото ${i + 1}`, sizes: '(max-width: 900px) 50vw, 33vw', low: true }, pad))
     .join('\n');
+
+  // With a photo shoot: two sets, each with its own heading, and tabs that follow the scroll.
+  // data-set/data-label tell the lightbox which set a photo is from.
+  const photosHtml = live ? `
+    <div class="project-set" id="live">
+      <header class="project-set-head is-live">
+        <p class="project-set-kicker">Интерьерная съёмка</p>
+        <h2>${esc(p.name)} в жизни</h2>
+        <p>${p.kind === 'Квартира' ? 'Квартира' : 'Интерьер'} после ремонта — ${plural(p.live.length, ['кадр', 'кадра', 'кадров'])} с интерьерной съёмки.</p>
+      </header>
+      <div class="project-grid" data-set="live" data-label="Интерьерная съёмка">
+${gridOf(`${p.slug}/live`, p.live, `${p.name} — интерьерная съёмка${p.city ? `, ${p.city}` : ''}`, '        ')}
+      </div>
+    </div>
+
+    <div class="project-set" id="renders">
+      <header class="project-set-head">
+        <p class="project-set-kicker">Визуализация</p>
+        <h2>Как это было задумано</h2>
+        <p>${plural(p.photos.length, ['изображение', 'изображения', 'изображений'])} дизайн-проекта, сделанных ещё до ремонта.</p>
+      </header>
+      <div class="project-grid" data-set="renders" data-label="Визуализация">
+${gridOf(p.slug, p.photos, `${p.name} — визуализация, ${p.seo}`, '        ')}
+      </div>
+    </div>` : `
+    <div class="project-grid">
+${gridOf(p.slug, p.photos, `${p.name} — ${p.seo}`, '      ')}
+    </div>`;
+  const tabs = live
+    ? `<a class="is-active" href="#live" aria-current="true"><span class="tab-full">Интерьерная съёмка</span><span class="tab-short">Съёмка</span></a>
+        <a href="#renders">Визуализация</a>`
+    : `<a class="is-active" href="#photos" aria-current="page">${esc(p.name)}</a>`;
 
   return `<!DOCTYPE html>
 <html lang="ru">
@@ -535,8 +580,8 @@ ${intro}${scroll ? storySection(p) : p.story ? phoneStories(p) : ''}
   <!-- PHOTOS -->
   <section class="project-photos" id="photos" aria-label="Фото проекта">
     <div class="project-bar">
-      <nav class="project-tabs" aria-label="Проекты">
-        <a class="is-active" href="#photos" aria-current="page">${esc(p.name)}</a>
+      <nav class="project-tabs" aria-label="${live ? 'Фото проекта' : 'Проекты'}">
+        ${tabs}
         <a href="/gallery">Все проекты</a>
       </nav>
       <div class="project-actions">
@@ -544,10 +589,7 @@ ${intro}${scroll ? storySection(p) : p.story ? phoneStories(p) : ''}
         <a class="project-icon" href="${WHATSAPP}" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">${icon('chat')}</a>
         <a class="project-cta" href="/price">Хочу так же!</a>
       </div>
-    </div>
-    <div class="project-grid">
-${grid}
-    </div>
+    </div>${photosHtml}
   </section>
 
   <!-- NEXT PROJECT -->
@@ -651,7 +693,7 @@ ${pic(next.slug, next.cover, { alt: `${next.name} — ${next.seo}`, cls: 'projec
 const coverUrl = (p) => `/projects/${p.slug}/${p.cover.id}.${p.cover.modern || 'jpg'}`;
 
 function galleryCard(p) {
-  const meta = [p.city, `${p.photos.length} фото`].filter(Boolean).join(' · ');
+  const meta = [p.city, `${p.photos.length + p.live.length} фото`].filter(Boolean).join(' · ');
   return `      <a class="archive-card" href="/projects/${p.slug}" data-cover="${coverUrl(p)}">
 ${pic(p.slug, p.cover, { alt: `${p.name} — ${p.seo}`, sizes: '(max-width: 900px) 50vw, 25vw', cap: true }, '        ')}
         <div>
@@ -668,13 +710,14 @@ for (const p of PROJECTS) {
   const cover = photos.find((ph) => ph.id === coverId);
   if (!cover) throw new Error(`${p.slug}: cover ${coverId}.jpg not found`);
   const story = p.story ? (await import(`./stories/${p.slug}.mjs`)).default : null;
-  projects.push({ ...p, photos, cover, story });
+  const live = fs.existsSync(path.join(ROOT, 'projects', p.slug, 'live')) ? photosOf(`${p.slug}/live`, p.format) : [];
+  projects.push({ ...p, photos, cover, story, live });
 }
 
 projects.forEach((p, i) => {
   const next = projects[(i + 1) % projects.length];
   fs.writeFileSync(path.join(ROOT, 'projects', `${p.slug}.html`), projectPage(p, next));
-  console.log(`projects/${p.slug}.html  ${p.photos.length} photos`);
+  console.log(`projects/${p.slug}.html  ${p.photos.length} photos${p.live.length ? ` + ${p.live.length} from the shoot` : ''}`);
 });
 
 const galleryPath = path.join(ROOT, 'gallery.html');
