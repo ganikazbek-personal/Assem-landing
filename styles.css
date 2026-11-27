@@ -1000,7 +1000,7 @@ h1 {
   background: rgba(5, 5, 5, .08);
 }
 .review-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
-@media (hover: hover) { .review-photo:hover img { transform: scale(1.04); } }
+@media (hover: hover) { a.review-photo:hover img { transform: scale(1.04); } }   /* only where the photo opens the project */
 .review-photo span {
   position: absolute;
   left: 10px;
