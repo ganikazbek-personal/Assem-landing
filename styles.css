@@ -638,7 +638,7 @@ h1 {
 .project-archive {
   margin-top: 32px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);   /* the six home cards in one row */
   gap: 20px;
 }
 
@@ -1390,6 +1390,7 @@ footer {
   .project-card > img { min-height: 260px; }
   .project-archive { grid-template-columns: 1fr 1fr; gap: 10px; }
   .archive-card:first-child { grid-column: 1 / -1; }
+  .project-archive:not(.all) .archive-card:last-child:nth-child(even) { grid-column: 1 / -1; }   /* an even count leaves the last one alone in its row */
   .archive-card { min-height: 200px; }
   .archive-card b { font-size: 22px; }
 
