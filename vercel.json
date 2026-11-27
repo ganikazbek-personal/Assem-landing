@@ -20,7 +20,7 @@
   ],
   "headers": [
     {
-      "source": "/(.*)\\.(avif|webp|jpg|jpeg|png|svg|woff2)",
+      "source": "/(.*)\\.(avif|webp|jpg|jpeg|png|svg|woff2|m4a)",
       "headers": [
         {
           "key": "Cache-Control",

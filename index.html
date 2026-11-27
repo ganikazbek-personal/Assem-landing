@@ -471,6 +471,44 @@
     </div>
   </section>
 
+  <!-- REVIEWS — clients' voice messages, swiped sideways. Audio, wave and length come from
+       node scripts/review-audio.mjs <voice message> <name>. Only real clients' messages here. -->
+  <section class="reviews reveal" id="reviews" aria-labelledby="reviews-title">
+    <div class="reviews-top">
+      <div>
+        <h2 id="reviews-title">послушайте клиентов</h2>
+        <p class="reviews-note">Голосовые от тех, кто уже живёт в своём интерьере</p>
+      </div>
+      <div class="reviews-arrows">
+        <button class="reviews-arrow" type="button" data-dir="-1" aria-label="Предыдущий отзыв">←</button>
+        <button class="reviews-arrow" type="button" data-dir="1" aria-label="Следующий отзыв">→</button>
+      </div>
+    </div>
+
+    <div class="reviews-track">
+      <article class="review pink">
+        <a class="review-photo" href="/projects/eclat" tabindex="-1" aria-hidden="true">
+          <picture><source srcset="reviews/eclat.avif" type="image/avif"><img src="reviews/eclat.jpg" alt="" width="720" height="540" loading="lazy" decoding="async"></picture>
+          <span>Éclat</span>
+        </a>
+        <div class="voice" data-src="/reviews/eclat-maral.m4a" data-dur="34.4" data-project="eclat" data-wave="0.67 0.61 0.36 0.28 0.82 0.78 0.67 0.53 0.62 0.70 0.59 0.55 0.19 0.97 0.62 0.50 0.72 0.79 0.63 0.68 0.61 0.46 0.83 0.66 1.00 0.55 0.71 0.76 0.59 0.45 0.61 0.76 0.75 0.79 0.67 0.42">
+          <button class="voice-play" type="button" aria-label="Слушать отзыв Марал о проекте Éclat"></button>
+          <div class="voice-wave" role="slider" tabindex="0" aria-label="Перемотка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <span class="voice-time">0:34</span>
+          <button class="voice-speed" type="button" aria-label="Скорость">1×</button>
+        </div>
+        <blockquote>«Проект получился красивым, удобным и прям моим»</blockquote>
+        <p class="sr-only">Расшифровка: Заказывала дизайн-проект и осталась очень довольна. С первой встречи прям всё было понятно, спокойно, профессионально. Асем - тот дизайнер, которого я сама нашла сердцем. Она меня внимательно слушала, учла все мои пожелания и предложения, о которых я бы сама точно не додумалась. В общем, проект получился красивым, удобным и прям моим. Все сроки были соблюдены, на все вопросы отвечали быстро. Хочу сказать огромное спасибо, и я бы рекомендовала всем, кто хочет красиво и без стресса.</p>
+        <div class="review-foot">
+          <span><b>Марал</b>Éclat · Астана</span>
+          <a href="/projects/eclat">Проект →</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="reviews-dots" aria-hidden="true"></div>
+  </section>
+
   <!-- TICKER 3 -->
   <div class="ticker violet">
     <div class="ticker-track">
@@ -513,6 +551,7 @@
   </div>
 
   <script src="script.js" defer></script>
+  <script src="reviews.js" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script>
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
@@ -553,7 +592,7 @@
             a.classList.contains('portfolio-btn') ? 'portfolio' : 'other';
           ph(href === '/price' ? 'price_open' : 'scroll_to_contact', { placement });
         } else if (href.startsWith('/projects/')) {
-          ph('project_open', { project: href.split('/')[2], placement: 'home' });
+          ph('project_open', { project: href.split('/')[2], placement: a.closest('.reviews') ? 'reviews' : 'home' });
         } else if (href.startsWith('/gallery')) {
           ph('gallery_open', { project: href.includes('#') ? href.split('#')[1] : 'all' });
         } else if (href.includes('#')) {

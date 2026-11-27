@@ -914,6 +914,280 @@ h1 {
 }
 
 /* =========================================
+   REVIEWS — clients' voice messages, swiped sideways
+   ========================================= */
+.reviews {
+  background: var(--air);
+  padding: 112px 0 88px;
+  overflow: hidden;
+}
+
+.reviews-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 0 48px;
+  margin-bottom: 48px;
+}
+
+.reviews-top h2 {
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: -2px;
+  font-style: italic;
+  font-weight: 900;
+  margin: 0;
+}
+
+.reviews-note {
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #333;
+  margin: 16px 0 0;
+}
+
+.reviews-arrows { display: flex; gap: 12px; flex: none; }
+
+.reviews-arrow {
+  width: 64px;
+  height: 64px;
+  border: 4px solid var(--black);
+  border-radius: 50%;
+  background: none;
+  color: var(--black);
+  font: 900 26px/1 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  transition: background .2s, color .2s, opacity .2s;
+}
+.reviews-arrow:hover:not(:disabled) { background: var(--black); color: var(--air); }
+.reviews-arrow:disabled { opacity: .2; cursor: default; }
+.reviews-fit .reviews-arrows { visibility: hidden; }   /* every card already on screen */
+
+.reviews-track {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 48px;
+  padding: 0 48px 8px;
+  scrollbar-width: none;
+}
+.reviews-track::-webkit-scrollbar { display: none; }
+
+.review {
+  flex: 0 0 380px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 22px;
+  border-radius: 4px;
+}
+.review.violet   { background: var(--violet);   color: var(--air); }
+.review.lavender { background: var(--lavender); color: var(--black); }
+.review.pink     { background: var(--pink);     color: var(--black); }
+.review.lime     { background: var(--lime);     color: var(--black); }
+
+.review-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  margin-bottom: 20px;
+  background: rgba(5, 5, 5, .08);
+}
+.review-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+@media (hover: hover) { .review-photo:hover img { transform: scale(1.04); } }
+.review-photo span {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 5px 12px 7px;
+  border-radius: 2px;
+  background: var(--air);
+  color: var(--black);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* The voice message: ▶, the wave (tap to seek), time and speed under it */
+.voice {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  grid-template-areas: "play wave wave" "play time speed";
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: center;
+  margin: 0 6px 18px;
+}
+
+.voice-play {
+  grid-area: play;
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--black);
+  color: var(--air);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.review.violet .voice-play { background: var(--lime); color: var(--black); }
+.voice-play::before {                                   /* ▶ */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-left: 17px solid currentColor;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  transform: translate(-38%, -50%);
+}
+.voice.is-playing .voice-play::before {                 /* ❚❚ */
+  width: 15px;
+  height: 18px;
+  border: 0;
+  background: linear-gradient(90deg, currentColor 0 5px, transparent 5px 10px, currentColor 10px);
+  transform: translate(-50%, -50%);
+}
+.voice.is-loading .voice-play::after {                  /* waiting for the audio */
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: var(--black);
+  animation: voiceSpin .8s linear infinite;
+}
+.review.violet .voice.is-loading .voice-play::after { border-top-color: var(--lime); }
+@keyframes voiceSpin { to { transform: rotate(1turn); } }
+
+.voice-wave {
+  grid-area: wave;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.voice-wave i {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  min-height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .28;
+}
+.voice-wave i.on { opacity: 1; }
+.voice-wave:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.voice-time {
+  grid-area: time;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: .75;
+}
+
+.voice-speed {
+  grid-area: speed;
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 9px 4px;
+  background: rgba(5, 5, 5, .1);
+  color: inherit;
+  font: 700 13px/1.2 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+.review.violet .voice-speed { background: rgba(255, 255, 255, .18); }
+
+.review blockquote {
+  flex: 1;
+  margin: 0 6px;
+  font-size: 24px;
+  line-height: 1.2;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -.3px;
+}
+
+.review-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 22px 6px 0;
+  font-size: 15px;
+}
+.review-foot span { display: flex; flex-direction: column; gap: 3px; }
+.review-foot b { font-size: 17px; }
+.review-foot a { font-weight: 900; white-space: nowrap; border-bottom: 2px solid currentColor; }
+
+.reviews-dots { display: none; justify-content: center; gap: 8px; margin-top: 22px; }
+.reviews-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--black);
+  opacity: .2;
+  transition: opacity .2s, width .2s;
+}
+.reviews-dots i.on { width: 22px; opacity: 1; }
+
+@media (max-width: 900px) {
+  .reviews { padding: 56px 0 52px; }
+  .reviews-top { padding: 0 20px; margin-bottom: 28px; }
+  .reviews-top h2 { font-size: 40px; letter-spacing: -1.5px; }
+  .reviews-note { font-size: 17px; margin-top: 10px; }
+  .reviews-arrows { display: none; }
+  .reviews-track { gap: 12px; padding: 0 20px 4px; scroll-padding: 0 20px; }
+  .review { flex-basis: min(84vw, 360px); }
+  .review blockquote { font-size: 21px; }
+  .reviews-dots { display: flex; }
+}
+@media (max-width: 480px) { .reviews-top h2 { font-size: 34px; } }
+
+/* A single review (reviews.js adds .reviews-single): its transcript sits beside the card
+   on wide screens; phones keep the card alone, without the lone dot */
+.reviews-transcript { display: none; }
+.reviews-single .reviews-dots { display: none; }
+@media (min-width: 901px) {
+  .reviews-single .reviews-track { align-items: center; gap: 64px; }
+  .reviews-single .reviews-transcript {
+    display: block;
+    flex: 0 1 720px;
+    padding: 8px 0;
+  }
+  .reviews-transcript span {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: .55;
+    margin-bottom: 16px;
+  }
+  .reviews-transcript p {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.5;
+    font-weight: 700;
+    color: #222;
+  }
+}
+@media (max-width: 320px) {
+  .reviews-top h2 { font-size: 30px; }
+  .review blockquote { font-size: 19px; }
+}
+
+/* =========================================
    FINAL CTA
    ========================================= */
 .final {
