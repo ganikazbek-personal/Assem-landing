@@ -20,7 +20,7 @@
   </url>
   <url>
     <loc>https://assem.design/projects/amore</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -39,6 +39,12 @@
   <url>
     <loc>https://assem.design/projects/bluebby</loc>
     <lastmod>2026-10-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://assem.design/projects/lavie</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

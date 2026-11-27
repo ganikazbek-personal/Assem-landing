@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """
-Brings a folder of full-size photos (a camera's 25 MP JPEGs, 10 MB each) into a project:
-each is turned upright, converted to sRGB, shrunk to 1600px on its long side and saved
-as NN.jpg without its EXIF (camera, date, place), numbered in file-name order.
+Brings a folder of full-size pictures (a camera's 25 MP JPEGs, 3 MB render PNGs) into a
+project: each is turned upright, converted to sRGB, shrunk to 1600px on its long side and
+saved as NN.jpg without its EXIF (camera, date, place). They are numbered in file-name
+order, numbers counted as numbers ("9.png" before "10.png"), with a file whose name says
+"cover" first.
 
-    python3 scripts/import-photos.py "<folder>" projects/amore/live
+    python3 scripts/import-photos.py "<folder>" projects/<slug>        # a new project's renders
+    python3 scripts/import-photos.py "<folder>" projects/amore/live    # a photo shoot
     python3 scripts/make-variants.py && node scripts/build-projects.mjs
 
 projects/<slug>/live/ holds a project's interior photo shoot, shown on its page above the
-renders as «Интерьерная съёмка». Refuses to write into a folder that already has photos;
-pass --replace to start it over.
+renders. Refuses to write into a folder that already has photos; pass --replace to start
+it over.
 """
 import glob
 import io
 import os
+import re
 import sys
 from PIL import Image, ImageCms, ImageOps
 
@@ -23,7 +27,11 @@ if len(args) != 2:
     sys.exit(__doc__)
 src, dst = args
 
-files = sorted(f for f in glob.glob(os.path.join(src, '*')) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.tif', '.tiff')))
+def order(f):
+    name = os.path.basename(f).lower()
+    return ('cover' not in name, [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', name)])
+
+files = sorted((f for f in glob.glob(os.path.join(src, '*')) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.tif', '.tiff'))), key=order)
 if not files:
     sys.exit(f'no photos in {src}')
 old = glob.glob(os.path.join(dst, '[0-9]*.jpg'))

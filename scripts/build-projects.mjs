@@ -39,6 +39,7 @@ const PROJECTS = [
   { slug: 'eclat',       name: 'Éclat',         kind: 'Квартира',       city: 'Астана', seo: 'дизайн интерьера квартиры в Астане', story: true },
   { slug: 'olive',       name: 'Olive',         kind: null,             city: 'Астана', seo: 'современный дизайн интерьера в Астане' },
   { slug: 'bluebby',     name: 'Bluebby',       kind: 'Квартира',       city: 'Астана', seo: 'дизайн интерьера квартиры в Астане' },
+  { slug: 'lavie',       name: 'La Vie',        kind: null,             city: null,     seo: 'дизайн интерьера квартиры' },
   { slug: 'medvedevo',   name: 'Medvedevo',     kind: 'Загородный дом', city: 'Москва', seo: 'дизайн интерьера загородного дома в Москве' },
   // Chic's AVIFs don't decode in Chrome (see git log for projects/chic) — serve its WebPs instead
   { slug: 'chic',        name: 'Chic',          kind: 'Квартира',       city: null,     seo: 'дизайн интерьера квартиры', format: 'webp' },
