@@ -35,7 +35,7 @@ const WHATSAPP = 'https://wa.me/77000371717';
 // first: the photos the grid starts with, in that order; the rest follow by number.
 const PROJECTS = [
   { slug: 'amore',       name: 'Amore',         kind: 'Квартира',       city: 'Астана', seo: 'дизайн квартиры в Астане', cover: '05', story: true,
-    first: ['05', '06', '14', '16'] },   // the blue double doors
+    first: ['05', '06', '14', '16', '10', '12', '13', '11', '15'] },   // the blue double doors, then the rooms around them
   { slug: 'eclat',       name: 'Éclat',         kind: 'Квартира',       city: 'Астана', seo: 'дизайн интерьера квартиры в Астане', story: true },
   { slug: 'olive',       name: 'Olive',         kind: null,             city: 'Астана', seo: 'современный дизайн интерьера в Астане' },
   { slug: 'bluebby',     name: 'Bluebby',       kind: 'Квартира',       city: 'Астана', seo: 'дизайн интерьера квартиры в Астане' },
