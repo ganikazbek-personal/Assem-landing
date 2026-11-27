@@ -32,8 +32,10 @@ const WHATSAPP = 'https://wa.me/77000371717';
 // the photos: drawn from the zones (amore), or, when the file lists `images`, Assem's
 // ready-made stories played as they are (eclat). Desktop goes straight to the photos.
 // scroll: true also brings back the desktop scroll story (plan → zones) for a zones story.
+// first: the photos the grid starts with, in that order; the rest follow by number.
 const PROJECTS = [
-  { slug: 'amore',       name: 'Amore',         kind: 'Квартира',       city: 'Астана', seo: 'дизайн квартиры в Астане', cover: '05', story: true },
+  { slug: 'amore',       name: 'Amore',         kind: 'Квартира',       city: 'Астана', seo: 'дизайн квартиры в Астане', cover: '05', story: true,
+    first: ['05', '06', '14', '16'] },   // the blue double doors
   { slug: 'eclat',       name: 'Éclat',         kind: 'Квартира',       city: 'Астана', seo: 'дизайн интерьера квартиры в Астане', story: true },
   { slug: 'olive',       name: 'Olive',         kind: null,             city: 'Астана', seo: 'современный дизайн интерьера в Астане' },
   { slug: 'bluebby',     name: 'Bluebby',       kind: 'Квартира',       city: 'Астана', seo: 'дизайн интерьера квартиры в Астане' },
@@ -703,7 +705,9 @@ ${pic(p.slug, p.cover, { alt: `${p.name} — ${p.seo}`, sizes: '(max-width: 900p
 
 const projects = [];
 for (const p of PROJECTS) {
-  const photos = photosOf(p.slug, p.format);
+  const all = photosOf(p.slug, p.format);
+  const lead = (p.first || []).map((id) => all.find((ph) => ph.id === id) || (() => { throw new Error(`${p.slug}: first photo ${id}.jpg not found`); })());
+  const photos = [...lead, ...all.filter((ph) => !lead.includes(ph))];
   const coverId = p.cover || '01';
   const cover = photos.find((ph) => ph.id === coverId);
   if (!cover) throw new Error(`${p.slug}: cover ${coverId}.jpg not found`);
