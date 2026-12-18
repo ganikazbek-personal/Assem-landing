@@ -5,21 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#5B42DC">
 
-  <!-- Google Tag Manager + Google tag (GA4) -->
-  <!-- Both start once the page has loaded, so ~470 KB of tag scripts don't compete with
-       the photos on a phone connection; anything pushed before then waits in dataLayer.
-       GA4 is loaded directly, NOT via a GTM tag: a GA4 tag in GTM as well would
-       double-count every pageview. -->
+  <!-- Tag scripts: Google Tag Manager, Google tag (GA4), Meta Pixel -->
+  <!-- All three start once the page has loaded, so the tag scripts don't compete with
+       the photos on a phone connection; anything pushed before then waits in dataLayer
+       or in the fbq queue. GA4 and the Meta Pixel are loaded directly, NOT via GTM tags:
+       adding either in GTM as well would double-count every pageview. -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-CXG1EQ6NJG');
     dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    // Meta Pixel: Meta's own queueing stub, without its script tag (fbevents.js loads below)
+    !function(f,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
+    fbq('init', '1764084415140840');
+    fbq('track', 'PageView');
     (function () {
       function load() {
         ['https://www.googletagmanager.com/gtm.js?id=GTM-T37J2PV5',
-         'https://www.googletagmanager.com/gtag/js?id=G-CXG1EQ6NJG'].forEach(function (src) {
+         'https://www.googletagmanager.com/gtag/js?id=G-CXG1EQ6NJG',
+         'https://connect.facebook.net/en_US/fbevents.js'].forEach(function (src) {
           var s = document.createElement('script');
           s.async = true;
           s.src = src;
@@ -68,6 +75,10 @@
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T37J2PV5"
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
+  <!-- Meta Pixel (noscript) -->
+  <noscript><img height="1" width="1" style="display:none" alt=""
+  src="https://www.facebook.com/tr?id=1764084415140840&amp;ev=PageView&amp;noscript=1"></noscript>
+  <!-- End Meta Pixel (noscript) -->
 
   <!-- MOBILE DRAWER (site menu) -->
   <div class="nav-drawer" id="nav-drawer">

@@ -11,6 +11,7 @@
     const p = Object.assign({ page: 'price' }, window.__attr && window.__attr.props(), props);
     if (window.posthog) posthog.capture(ev, p);
     if (window.gtag) gtag('event', ev, p);
+    if (window.fbq && ev === 'contact_click' && p.channel !== 'instagram') fbq('track', 'Contact', { channel: p.channel, placement: p.placement });
     (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: ev }, p));
   };
   const once = new Set();

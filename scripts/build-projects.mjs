@@ -137,9 +137,10 @@ function fromIndex(start, end, { keepEnd = true } = {}) {
   if (b < 0) throw new Error(`index.html: can't find "${start}" … "${end}"`);
   return indexHtml.slice(a, keepEnd ? b + end.length : b);
 }
-const TRACKING_HEAD = fromIndex('<!-- Google Tag Manager + Google tag (GA4) -->', '\n\n  <title>', { keepEnd: false });
+const TRACKING_HEAD = fromIndex('<!-- Tag scripts: Google Tag Manager, Google tag (GA4), Meta Pixel -->', '\n\n  <title>', { keepEnd: false });
 const POSTHOG       = fromIndex('<!-- PostHog Analytics -->', '</script>');
 const GTM_NOSCRIPT  = fromIndex('<!-- Google Tag Manager (noscript) -->', '<!-- End Google Tag Manager (noscript) -->');
+const META_NOSCRIPT = fromIndex('<!-- Meta Pixel (noscript) -->', '<!-- End Meta Pixel (noscript) -->');
 
 // Scroll story: the whole plan stays put; each zone opens into its renders, full height,
 // with numbered notes pinned on the photo and listed in the side panel
@@ -566,6 +567,7 @@ ${gridOf(p.slug, p.photos, `${p.name} — ${p.seo}`, '      ')}
 </head>
 <body class="project-page">
   ${GTM_NOSCRIPT}
+  ${META_NOSCRIPT}
 
   <!-- COVER -->
   <header class="project-hero">
@@ -650,6 +652,7 @@ ${pic(next.slug, next.cover, { alt: `${next.name} — ${next.seo}`, cls: 'projec
         const p = Object.assign({}, window.__attr && window.__attr.props(), props);
         if (window.posthog) posthog.capture(ev, p);
         if (window.gtag) gtag('event', ev, p);
+        if (window.fbq && ev === 'contact_click' && p.channel !== 'instagram') fbq('track', 'Contact', { channel: p.channel, placement: p.placement });
         (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: ev }, p));
       };
       const where = (el) =>
